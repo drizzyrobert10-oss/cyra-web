@@ -4,3 +4,12 @@
 [build]
   publish = "."
   command = "rm -f CLAUDE.md README.md"
+
+# Solo en las vistas previas (Deploy Previews y despliegues de ramas): además, se permite
+# en la CSP el marco de la barra de comentarios de Netlify (app.netlify.com), que si no
+# aparece como una franja gris vacía. La web real (producción) usa el _headers sin cambios.
+[context.deploy-preview]
+  command = "rm -f CLAUDE.md README.md && sed -i 's|frame-ancestors|frame-src https://app.netlify.com; frame-ancestors|' _headers"
+
+[context.branch-deploy]
+  command = "rm -f CLAUDE.md README.md && sed -i 's|frame-ancestors|frame-src https://app.netlify.com; frame-ancestors|' _headers"

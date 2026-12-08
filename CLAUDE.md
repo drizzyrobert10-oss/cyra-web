@@ -43,6 +43,8 @@ Tipografías: Inter (textos) y JetBrains Mono (etiquetas y detalles técnicos).
 - La CSP solo permite el `<script>` de `index.html` por su huella `sha256`. **Si se modifica cualquier carácter de ese script, hay que recalcular la huella y reemplazarla en `_headers`**; si no, el navegador bloquea el JavaScript (menú, carrusel, formulario...). Para calcularla:
   `python3 -c "import re,hashlib,base64;s=open('index.html',encoding='utf-8').read();print(base64.b64encode(hashlib.sha256(re.findall(r'<script>(.*?)</script>',s,re.S)[0].encode()).digest()).decode())"`
 - Si se añade un recurso externo nuevo (fuentes, scripts, imágenes de otro dominio, un iframe...), hay que autorizar su dominio en la CSP.
+- En las vistas previas (Deploy Previews y despliegues de ramas), `netlify.toml` añade a la CSP `frame-src https://app.netlify.com` para que funcione la barra de comentarios de Netlify. La web real usa `_headers` tal cual.
+- La web real pasa por Cloudflare, que oculta los correos y los muestra con su script `/cdn-cgi/...` (mismo dominio, ya permitido por la CSP). Si se activan otras funciones de Cloudflare que inserten código (Rocket Loader, Zaraz, analíticas...), revisar la CSP.
 
 ## Formulario de contacto (Netlify Forms)
 El formulario `contacto` de `index.html` depende de Netlify Forms. Para que Netlify lo detecte **deben mantenerse**:
