@@ -18,7 +18,8 @@ Es un sitio estático: toda la web está en `index.html` (estilos, contenido y J
 ## Identidad visual
 | Uso | Color |
 |---|---|
-| Fondo | `#0E0E10` |
+| Fondo general de la página | `#08080A` (variable `--black`) |
+| Fondo de secciones intercaladas (p. ej. Servicios, Contacto) | `#0E0E10` (variable `--bg`) |
 | Texto | `#FFFFFF` |
 | Acento (marca) | `#FF6A00` |
 | Detalles / líneas / bordes | `#2A2A2F` |
