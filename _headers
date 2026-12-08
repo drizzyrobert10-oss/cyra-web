@@ -1,0 +1,10 @@
+# Cabeceras de seguridad que Netlify envía con cada página del sitio.
+# IMPORTANTE: si se modifica el <script> de index.html, hay que recalcular la huella
+# 'sha256-...' de script-src (ver CLAUDE.md); si no, el JavaScript de la web dejará de funcionar.
+/*
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-pWMzBZHJfwnAkMURar108g4eEPYmp20ETAr2GPZsV4k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()

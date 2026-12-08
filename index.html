@@ -604,13 +604,13 @@ footer{background:var(--black);border-top:1px solid var(--line-soft);padding:72p
 </header>
 
 <!-- Menú móvil -->
-<div class="mobile-panel" id="mobilePanel" aria-label="Menú móvil">
+<div class="mobile-panel" id="mobilePanel" aria-label="Menú móvil" inert>
   <div class="mp-item"><button type="button" aria-expanded="false" data-sub="sub-s">Servicios <svg><use href="#i-chev"/></svg></button>
-    <div class="sub" id="sub-s"><div>
+    <div class="sub" id="sub-s" inert><div>
       <a href="#servicios">Monitoreo y Detección</a><a href="#servicios">Pentesting y Hacking Ético</a><a href="#servicios">Nube y Redes</a><a href="#servicios">Vulnerabilidades y Riesgos</a><a href="#servicios">Correo y Antiphishing</a><a href="#servicios">Continuidad y Ransomware</a>
     </div></div></div>
   <div class="mp-item"><button type="button" aria-expanded="false" data-sub="sub-o">Soluciones <svg><use href="#i-chev"/></svg></button>
-    <div class="sub" id="sub-o"><div>
+    <div class="sub" id="sub-o" inert><div>
       <a href="#soluciones">Paquetes de entrada</a><a href="#soluciones">CISO-as-a-Service</a><a href="#industrias">Por industria</a>
     </div></div></div>
   <div class="mp-item"><a href="#metodologia">Metodología</a></div>
@@ -996,7 +996,7 @@ footer{background:var(--black);border-top:1px solid var(--line-soft);padding:72p
         <span class="err">Seleccione un servicio.</span>
       </div>
       <div class="field"><label for="mensaje">Mensaje <i>*</i></label><textarea id="mensaje" name="mensaje" placeholder="Cuéntenos su contexto: tamaño de la organización, retos actuales o plazos."></textarea><span class="err">Escriba un mensaje de al menos 15 caracteres.</span></div>
-      <label class="consent" id="consentWrap"><input type="checkbox" id="consent" name="consentimiento" value="si"><span>Acepto el <a data-open-privacy>aviso de privacidad</a> y autorizo a CYRA Advisory a contactarme sobre mi solicitud.</span></label>
+      <label class="consent" id="consentWrap"><input type="checkbox" id="consent" name="consentimiento" value="si"><span>Acepto el <a href="#" role="button" data-open-privacy>aviso de privacidad</a> y autorizo a CYRA Advisory a contactarme sobre mi solicitud.</span></label>
       <button type="submit" class="btn btn-primary" id="submitBtn">Enviar solicitud <svg><use href="#i-arrow"/></svg></button>
     </form>
   </div>
@@ -1076,22 +1076,36 @@ footer{background:var(--black);border-top:1px solid var(--line-soft);padding:72p
   const burger = $('#burger'), panel = $('#mobilePanel');
   const setMobile = open => {
     if (open) panel.style.top = Math.max(0, header.getBoundingClientRect().bottom) + 'px';
-    panel.classList.toggle('open', open); document.body.classList.toggle('lock', open);
+    panel.classList.toggle('open', open); panel.inert = !open; document.body.classList.toggle('lock', open);
     burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
   };
   burger.addEventListener('click', () => setMobile(!panel.classList.contains('open')));
   $$('[data-sub]').forEach(b => b.addEventListener('click', () => {
     const open = b.getAttribute('aria-expanded') !== 'true';
-    b.setAttribute('aria-expanded', open); $('#'+b.dataset.sub).classList.toggle('open', open);
+    const sub = $('#'+b.dataset.sub); b.setAttribute('aria-expanded', open); sub.classList.toggle('open', open); sub.inert = !open;
   }));
   $$('a', panel).forEach(a => a.addEventListener('click', () => setMobile(false)));
   window.addEventListener('resize', () => { if (innerWidth > 1024) setMobile(false); else closeMegas(); });
 
   // ---- Modal privacidad ----
-  const modal = $('#privacy');
-  const openPrivacy = e => { if (e) e.preventDefault(); modal.classList.add('open'); document.body.classList.add('lock'); $('.modal-close', modal).focus(); };
-  const closePrivacy = () => { if (!modal.classList.contains('open')) return; modal.classList.remove('open'); document.body.classList.remove('lock'); };
-  $$('[data-open-privacy]').forEach(b => b.addEventListener('click', openPrivacy));
+  const modal = $('#privacy'); let privacyOpener = null;
+  const openPrivacy = e => { if (e) e.preventDefault(); privacyOpener = document.activeElement; modal.classList.add('open'); document.body.classList.add('lock'); $('.modal-close', modal).focus(); };
+  const closePrivacy = () => {
+    if (!modal.classList.contains('open')) return; modal.classList.remove('open'); document.body.classList.remove('lock');
+    if (privacyOpener && privacyOpener.focus) privacyOpener.focus(); privacyOpener = null;
+  };
+  $$('[data-open-privacy]').forEach(b => {
+    b.addEventListener('click', openPrivacy);
+    if (b.tagName === 'A') b.addEventListener('keydown', e => { if (e.key === ' ') openPrivacy(e); });
+  });
+  // Mantener el foco dentro de la ventana de privacidad mientras está abierta
+  modal.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = $$('a[href], button:not([disabled])', modal); if (!f.length) return;
+    const first = f[0], last = f[f.length-1], inside = modal.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+  });
   $$('[data-close-privacy]').forEach(b => b.addEventListener('click', closePrivacy));
   modal.addEventListener('click', e => { if (e.target === modal) closePrivacy(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMegas(); setMobile(false); closePrivacy(); } });
@@ -1172,9 +1186,12 @@ footer{background:var(--black);border-top:1px solid var(--line-soft);padding:72p
   }));
 
   // ---- Carrusel de industrias ----
-  const track = $('#carTrack'), idxBtns = $$('.car-idx button'), total = idxBtns.length; let cur = 0, auto;
-  const go = i => { cur = (i + total) % total; track.style.transform = `translateX(-${cur*100}%)`; idxBtns.forEach((b,k) => b.setAttribute('aria-selected', k === cur)); };
-  const restart = () => { clearInterval(auto); auto = setInterval(() => go(cur+1), 7000); };
+  const track = $('#carTrack'), slides = $$('.slide', track), idxBtns = $$('.car-idx button'), total = idxBtns.length; let cur = 0, auto;
+  const hideOthers = () => slides.forEach((s,k) => s.inert = k !== cur); // solo la diapositiva visible recibe el foco
+  const go = i => { cur = (i + total) % total; track.style.transform = `translateX(-${cur*100}%)`; idxBtns.forEach((b,k) => b.setAttribute('aria-selected', k === cur)); hideOthers(); };
+  hideOthers();
+  const car = $('#car'), kbFocusInCar = () => car.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+  const restart = () => { clearInterval(auto); if (kbFocusInCar()) return; auto = setInterval(() => go(cur+1), 7000); };
   idxBtns.forEach((b,i) => b.addEventListener('click', () => { go(i); restart(); }));
   $('#prev').addEventListener('click', () => { go(cur-1); restart(); });
   $('#next').addEventListener('click', () => { go(cur+1); restart(); });
@@ -1182,6 +1199,9 @@ footer{background:var(--black);border-top:1px solid var(--line-soft);padding:72p
   let sx = null; track.addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
   track.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); restart(); } sx = null; });
   $('#car').addEventListener('mouseenter', () => clearInterval(auto)); $('#car').addEventListener('mouseleave', restart);
+  // Pausar el avance automático mientras el foco del teclado está dentro del carrusel
+  car.addEventListener('focusin', () => { if (kbFocusInCar()) clearInterval(auto); });
+  car.addEventListener('focusout', e => { if (!car.contains(e.relatedTarget)) restart(); });
   restart();
 
   // ---- Alerta visual ----
