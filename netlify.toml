@@ -1,0 +1,6 @@
+# Configuración de publicación en Netlify.
+# El "comando de compilación" solo quita del sitio publicado los archivos internos
+# (CLAUDE.md y README.md), para que en la web devuelvan 404. Siguen en el repositorio.
+[build]
+  publish = "."
+  command = "rm -f CLAUDE.md README.md"
